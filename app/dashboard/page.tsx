@@ -75,14 +75,14 @@ async function UserActions() {
 
 function DashboardFallback() {
   return (
-    <div className="space-y-4">
-      <Skeleton className="h-24 w-full rounded-2xl" />
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <div className="space-y-6">
+      <Skeleton className="h-[108px] w-full rounded-2xl" />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
         {Array.from({ length: 5 }).map((_, index) => (
-          <Skeleton key={index} className="h-[104px] rounded-2xl" />
+          <Skeleton key={index} className="h-[156px] rounded-2xl" />
         ))}
       </div>
-      <Skeleton className="h-[420px] w-full rounded-2xl" />
+      <Skeleton className="h-[440px] w-full rounded-2xl" />
     </div>
   );
 }

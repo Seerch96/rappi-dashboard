@@ -52,7 +52,7 @@ function CompareTooltip({
   if (!datum) return null;
 
   return (
-    <div className="rounded-lg border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
+    <div className="rounded-2xl border border-border bg-popover/95 px-4 py-3 text-xs text-popover-foreground shadow-xl shadow-black/10 backdrop-blur dark:shadow-black/40">
       <p className="mb-1 text-muted-foreground">{datum.label}</p>
       {datum.a !== null && (
         <p className="tabular-nums">
@@ -80,7 +80,7 @@ function DaySummaryCard({
   color: string;
 }) {
   return (
-    <div className="rounded-xl border bg-muted/20 p-4">
+    <div className="rounded-2xl border border-border bg-muted/30 p-4">
       <div className="mb-3 flex items-center gap-2">
         <span
           className="inline-block size-2.5 rounded-full"
@@ -186,7 +186,7 @@ export function CompareDays() {
                 min={DATASET_START}
                 max={DATASET_END}
                 onChange={(event) => setDayA(event.target.value)}
-                className="h-8 w-[145px]"
+                className="h-9 w-[145px] px-3"
               />
             </div>
             <div className="space-y-1">
@@ -200,7 +200,7 @@ export function CompareDays() {
                 min={DATASET_START}
                 max={DATASET_END}
                 onChange={(event) => setDayB(event.target.value)}
-                className="h-8 w-[145px]"
+                className="h-9 w-[145px] px-3"
               />
             </div>
           </div>
@@ -212,7 +212,7 @@ export function CompareDays() {
           <Skeleton className="h-[320px] w-full" />
         ) : data ? (
           <>
-            <div className="grid gap-3 lg:grid-cols-[1fr_1fr_auto] lg:items-center">
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-[1fr_1fr_auto] lg:items-center">
               <DaySummaryCard
                 title={`Día A · ${formatBogotaDay(dayA)}`}
                 summary={data.dayA}
@@ -223,7 +223,7 @@ export function CompareDays() {
                 summary={data.dayB}
                 color="var(--chart-2)"
               />
-              <div className="flex items-center gap-2 rounded-xl border bg-muted/20 px-4 py-3 lg:flex-col lg:items-start">
+              <div className="flex items-center gap-2 rounded-2xl border border-border bg-muted/30 px-4 py-3 md:col-span-2 lg:col-span-1 lg:flex-col lg:items-start">
                 <span className="text-xs text-muted-foreground">
                   Promedio B vs A
                 </span>
@@ -256,7 +256,7 @@ export function CompareDays() {
                     margin={{ top: 8, right: 16, left: 0, bottom: 4 }}
                   >
                     <CartesianGrid
-                      strokeDasharray="3 3"
+                      strokeDasharray="4 6"
                       stroke="var(--border)"
                       vertical={false}
                     />
@@ -279,7 +279,7 @@ export function CompareDays() {
                     />
                     <Tooltip
                       content={<CompareTooltip />}
-                      cursor={{ stroke: "var(--border)" }}
+                      cursor={{ stroke: "var(--primary)", strokeOpacity: 0.25 }}
                     />
                     <Line
                       type="monotone"

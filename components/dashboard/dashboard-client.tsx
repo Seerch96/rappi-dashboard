@@ -179,7 +179,7 @@ export function DashboardClient() {
     <div className="space-y-4 sm:space-y-6">
       <Card>
         <CardContent className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-end gap-3">
+          <div className="grid grid-cols-2 items-end gap-3 sm:flex sm:flex-wrap">
             <div className="space-y-1.5">
               <Label htmlFor="filter-from" className="text-xs">
                 Desde
@@ -191,7 +191,7 @@ export function DashboardClient() {
                 min={DATASET_START}
                 max={DATASET_END}
                 onChange={(event) => setFrom(event.target.value)}
-                className="h-9 w-[150px] px-3"
+                className="h-9 w-full px-3 sm:w-[150px]"
               />
             </div>
             <div className="space-y-1.5">
@@ -205,14 +205,14 @@ export function DashboardClient() {
                 min={DATASET_START}
                 max={DATASET_END}
                 onChange={(event) => setTo(event.target.value)}
-                className="h-9 w-[150px] px-3"
+                className="h-9 w-full px-3 sm:w-[150px]"
               />
             </div>
             <Button
               type="button"
               variant="outline"
               onClick={resetFilters}
-              className="h-9"
+              className="col-span-2 h-9 w-full sm:col-span-1 sm:w-auto"
             >
               <RotateCcw />
               Restablecer
