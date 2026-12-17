@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { Clock3, LogOut, Store } from "lucide-react";
 
 import { signOut } from "@/app/actions/auth";
+import { ChatWidget } from "@/components/chat/chat-widget";
 import { DashboardClient } from "@/components/dashboard/dashboard-client";
 import { ThemeToggle } from "@/components/dashboard/theme-toggle";
 import { Badge } from "@/components/ui/badge";
@@ -60,7 +61,12 @@ export default function DashboardPage() {
 
 async function ProtectedContent() {
   await getCurrentUser();
-  return <DashboardClient />;
+  return (
+    <>
+      <DashboardClient />
+      <ChatWidget />
+    </>
+  );
 }
 
 async function UserActions() {
