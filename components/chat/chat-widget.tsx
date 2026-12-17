@@ -3,10 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Bot,
-  Loader2,
   MessageCircle,
   Send,
   Sparkles,
+  Trash2,
   X,
 } from "lucide-react";
 
@@ -20,9 +20,9 @@ type ChatMessage = {
 };
 
 const SUGGESTIONS = [
-  "Dame el resumen del 1 al 11 de febrero",
-  "¿Cómo es el patrón por hora del día?",
+  "¿Cuál fue el pico del 6 de febrero?",
   "¿Cuáles fueron las mayores caídas?",
+  "Dame el resumen del 1 al 11 de febrero",
   "Compara el 10 y el 11 de febrero",
 ];
 
@@ -30,6 +30,20 @@ let messageCounter = 0;
 function nextId() {
   messageCounter += 1;
   return `msg-${Date.now()}-${messageCounter}`;
+}
+
+function TypingDots() {
+  return (
+    <span className="inline-flex items-center gap-1" aria-hidden>
+      {[0, 1, 2].map((index) => (
+        <span
+          key={index}
+          className="size-1.5 animate-bounce rounded-full bg-muted-foreground/70"
+          style={{ animationDelay: `${index * 0.15}s` }}
+        />
+      ))}
+    </span>
+  );
 }
 
 export function ChatWidget() {
@@ -118,27 +132,36 @@ export function ChatWidget() {
       {open && (
         <section
           aria-label="Asistente de datos"
-          className="fixed inset-x-3 bottom-24 z-50 flex h-[min(72vh,580px)] flex-col overflow-hidden rounded-2xl border bg-card text-card-foreground shadow-2xl shadow-black/40 sm:inset-x-auto sm:right-5 sm:w-[400px]"
+          className="fixed inset-x-3 top-4 bottom-20 z-50 flex flex-col overflow-hidden rounded-3xl border border-border bg-card text-card-foreground shadow-2xl shadow-black/20 dark:shadow-black/60 sm:inset-x-auto sm:top-auto sm:right-6 sm:bottom-24 sm:h-[min(78vh,620px)] sm:w-[410px]"
         >
-          <header className="flex items-center gap-2.5 border-b bg-muted/30 px-4 py-3">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Bot className="size-4" />
+          <header className="flex items-center gap-3 border-b border-border bg-card px-4 py-3">
+            <span className="relative flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md shadow-primary/25">
+              <Bot className="size-[18px]" />
             </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-sm font-semibold">Asistente de datos</p>
-              <p className="truncate text-[11px] text-muted-foreground">
-                Gemini Flash · consultas en servidor
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="text-sm font-bold tracking-tight">
+                <span>rappi</span>
+                <span className="mx-1 text-primary">·</span>
+                <span className="font-semibold text-foreground/80">
+                  asistente
+                </span>
+              </p>
+              <p className="flex items-center gap-1.5 truncate text-[11px] text-muted-foreground">
+                <span className="size-1.5 rounded-full bg-emerald-500" />
+                Gemini Flash · solo datos del tablero
               </p>
             </div>
             {messages.length > 0 && (
               <Button
                 type="button"
                 variant="ghost"
-                size="sm"
+                size="icon-sm"
                 onClick={clearConversation}
                 disabled={loading}
+                aria-label="Limpiar conversación"
+                title="Limpiar conversación"
               >
-                Limpiar
+                <Trash2 />
               </Button>
             )}
             <Button
@@ -147,6 +170,7 @@ export function ChatWidget() {
               size="icon-sm"
               onClick={() => setOpen(false)}
               aria-label="Cerrar asistente"
+              title="Cerrar"
             >
               <X />
             </Button>
@@ -154,14 +178,14 @@ export function ChatWidget() {
 
           <div
             ref={scrollRef}
-            className="flex-1 space-y-3 overflow-y-auto px-4 py-4"
+            className="flex-1 space-y-3 overflow-y-auto bg-background/50 px-4 py-4"
           >
             {messages.length === 0 && (
-              <div className="space-y-3">
-                <div className="rounded-2xl rounded-tl-sm border bg-muted/40 px-3.5 py-3 text-sm leading-relaxed">
-                  <p className="mb-1 flex items-center gap-1.5 font-medium">
+              <div className="space-y-4">
+                <div className="mr-auto max-w-[92%] rounded-2xl rounded-bl-md bg-muted px-4 py-3 text-sm leading-relaxed text-foreground">
+                  <p className="mb-1.5 flex items-center gap-1.5 font-semibold">
                     <Sparkles className="size-3.5 text-primary" />
-                    Hola, soy tu asistente
+                    ¡Hola! Soy tu asistente
                   </p>
                   <p className="text-muted-foreground">
                     Pregúntame por las tiendas visibles entre el 1 y el 11 de
@@ -169,43 +193,63 @@ export function ChatWidget() {
                     las herramientas.
                   </p>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  {SUGGESTIONS.map((suggestion) => (
-                    <button
-                      key={suggestion}
-                      type="button"
-                      onClick={() => void sendMessage(suggestion)}
-                      className="rounded-full border bg-background px-3 py-1.5 text-left text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground"
-                    >
-                      {suggestion}
-                    </button>
-                  ))}
+                <div className="space-y-2">
+                  <p className="text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">
+                    Prueba preguntando
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {SUGGESTIONS.map((suggestion) => (
+                      <button
+                        key={suggestion}
+                        type="button"
+                        onClick={() => void sendMessage(suggestion)}
+                        className="rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-left text-xs font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary/10 hover:text-primary"
+                      >
+                        {suggestion}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
 
-            {messages.map((message) => (
-              <div
-                key={message.id}
-                className={
-                  message.role === "user"
-                    ? "ml-auto max-w-[88%] rounded-2xl rounded-tr-sm bg-primary px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap text-primary-foreground"
-                    : "mr-auto max-w-[92%] rounded-2xl rounded-tl-sm border bg-muted/40 px-3.5 py-2.5 text-sm leading-relaxed whitespace-pre-wrap"
-                }
-              >
-                {message.content}
-              </div>
-            ))}
+            {messages.map((message) =>
+              message.role === "user" ? (
+                <div
+                  key={message.id}
+                  className="ml-auto max-w-[86%] rounded-2xl rounded-br-md bg-primary px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap text-primary-foreground shadow-sm shadow-primary/20"
+                >
+                  {message.content}
+                </div>
+              ) : (
+                <div
+                  key={message.id}
+                  className="mr-auto flex max-w-[92%] items-start gap-2"
+                >
+                  <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <Bot className="size-3.5" />
+                  </span>
+                  <div className="rounded-2xl rounded-bl-md bg-muted px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap text-foreground">
+                    {message.content}
+                  </div>
+                </div>
+              ),
+            )}
 
             {loading && (
-              <div className="mr-auto flex max-w-[80%] items-center gap-2 rounded-2xl rounded-tl-sm border bg-muted/40 px-3.5 py-2.5 text-sm text-muted-foreground">
-                <Loader2 className="size-3.5 animate-spin text-primary" />
-                Consultando datos…
+              <div className="mr-auto flex max-w-[85%] items-center gap-2">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                  <Bot className="size-3.5" />
+                </span>
+                <div className="flex items-center gap-2 rounded-2xl rounded-bl-md bg-muted px-4 py-3 text-xs text-muted-foreground">
+                  <TypingDots />
+                  escribiendo...
+                </div>
               </div>
             )}
 
             {error && (
-              <div className="rounded-xl border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              <div className="rounded-2xl border border-red-500/20 bg-red-500/10 px-3.5 py-2.5 text-xs font-medium text-red-600 dark:text-red-400">
                 {error}
               </div>
             )}
@@ -213,25 +257,28 @@ export function ChatWidget() {
 
           <form
             onSubmit={handleSubmit}
-            className="flex items-center gap-2 border-t bg-background/60 p-3"
+            className="border-t border-border bg-card p-3"
           >
-            <Input
-              value={input}
-              onChange={(event) => setInput(event.target.value)}
-              placeholder="Pregunta sobre la disponibilidad…"
-              aria-label="Mensaje para el asistente"
-              maxLength={2000}
-              disabled={loading}
-              className="h-9"
-            />
-            <Button
-              type="submit"
-              size="icon"
-              disabled={loading || input.trim().length === 0}
-              aria-label="Enviar mensaje"
-            >
-              <Send />
-            </Button>
+            <div className="relative">
+              <Input
+                value={input}
+                onChange={(event) => setInput(event.target.value)}
+                placeholder="Pregunta sobre la disponibilidad…"
+                aria-label="Mensaje para el asistente"
+                maxLength={2000}
+                disabled={loading}
+                className="h-11 rounded-full border-border bg-background pr-12 pl-4"
+              />
+              <Button
+                type="submit"
+                size="icon"
+                disabled={loading || input.trim().length === 0}
+                aria-label="Enviar mensaje"
+                className="absolute top-1/2 right-1.5 size-8 -translate-y-1/2"
+              >
+                <Send className="size-3.5" />
+              </Button>
+            </div>
           </form>
         </section>
       )}
@@ -240,12 +287,15 @@ export function ChatWidget() {
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-label={open ? "Cerrar asistente" : "Abrir asistente"}
-        className="fixed right-5 bottom-5 z-50 size-14 rounded-full shadow-xl shadow-primary/30"
+        className="fixed right-5 bottom-5 z-50 size-14 rounded-full shadow-xl shadow-primary/30 transition-transform hover:scale-105 active:scale-95 relative"
       >
         {open ? (
           <X className="size-6" />
         ) : (
-          <MessageCircle className="size-6" />
+          <>
+            <MessageCircle className="size-6" />
+            <span className="absolute top-0.5 right-0.5 size-3 rounded-full bg-emerald-400 ring-2 ring-background" />
+          </>
         )}
       </Button>
     </>
