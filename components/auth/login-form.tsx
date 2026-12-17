@@ -39,14 +39,14 @@ export function LoginForm() {
   const errorMessage = clientError ?? state.error ?? callbackError;
 
   return (
-    <form action={formAction} onSubmit={handleSubmit} className="space-y-4">
+    <form action={formAction} onSubmit={handleSubmit} className="space-y-5">
       <input type="hidden" name="next" value={next} />
       {errorMessage && (
         <Alert variant="destructive">
           <AlertDescription>{errorMessage}</AlertDescription>
         </Alert>
       )}
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor="email">Correo electrónico</Label>
         <Input
           id="email"
@@ -54,6 +54,7 @@ export function LoginForm() {
           type="email"
           autoComplete="email"
           placeholder="tu@correo.com"
+          className="h-11 px-3.5"
           value={email}
           onChange={(event) => {
             setEmail(event.target.value);
@@ -62,7 +63,7 @@ export function LoginForm() {
           required
         />
       </div>
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor="password">Contraseña</Label>
         <Input
           id="password"
@@ -70,6 +71,7 @@ export function LoginForm() {
           type="password"
           autoComplete="current-password"
           placeholder="••••••••"
+          className="h-11 px-3.5"
           value={password}
           onChange={(event) => {
             setPassword(event.target.value);
@@ -78,7 +80,11 @@ export function LoginForm() {
           required
         />
       </div>
-      <Button type="submit" className="h-10 w-full" disabled={pending}>
+      <Button
+        type="submit"
+        className="h-11 w-full text-[15px] font-semibold shadow-lg shadow-primary/25"
+        disabled={pending}
+      >
         {pending && <Loader2 className="animate-spin" />}
         {pending ? "Ingresando…" : "Iniciar sesión"}
       </Button>

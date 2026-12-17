@@ -41,7 +41,7 @@ export function RegisterForm() {
   const errorMessage = clientError ?? state.error;
 
   return (
-    <form action={formAction} onSubmit={handleSubmit} className="space-y-4">
+    <form action={formAction} onSubmit={handleSubmit} className="space-y-5">
       {errorMessage && (
         <Alert variant="destructive">
           <AlertDescription>{errorMessage}</AlertDescription>
@@ -52,7 +52,7 @@ export function RegisterForm() {
           <AlertDescription>{state.message}</AlertDescription>
         </Alert>
       )}
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor="email">Correo electrónico</Label>
         <Input
           id="email"
@@ -60,6 +60,7 @@ export function RegisterForm() {
           type="email"
           autoComplete="email"
           placeholder="tu@correo.com"
+          className="h-11 px-3.5"
           value={email}
           onChange={(event) => {
             setEmail(event.target.value);
@@ -68,7 +69,7 @@ export function RegisterForm() {
           required
         />
       </div>
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor="password">Contraseña</Label>
         <Input
           id="password"
@@ -76,6 +77,7 @@ export function RegisterForm() {
           type="password"
           autoComplete="new-password"
           placeholder="Mínimo 6 caracteres"
+          className="h-11 px-3.5"
           minLength={6}
           value={password}
           onChange={(event) => {
@@ -85,7 +87,7 @@ export function RegisterForm() {
           required
         />
       </div>
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <Label htmlFor="confirmPassword">Confirmar contraseña</Label>
         <Input
           id="confirmPassword"
@@ -93,6 +95,7 @@ export function RegisterForm() {
           type="password"
           autoComplete="new-password"
           placeholder="Repite tu contraseña"
+          className="h-11 px-3.5"
           minLength={6}
           value={confirmPassword}
           onChange={(event) => {
@@ -102,7 +105,11 @@ export function RegisterForm() {
           required
         />
       </div>
-      <Button type="submit" className="h-10 w-full" disabled={pending}>
+      <Button
+        type="submit"
+        className="h-11 w-full text-[15px] font-semibold shadow-lg shadow-primary/25"
+        disabled={pending}
+      >
         {pending && <Loader2 className="animate-spin" />}
         {pending ? "Creando cuenta…" : "Crear cuenta"}
       </Button>

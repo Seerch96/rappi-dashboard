@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Wordmark } from "@/components/brand/wordmark";
+
 export function AuthCard({
   title,
   subtitle,
@@ -13,28 +15,39 @@ export function AuthCard({
   footer: ReactNode;
 }) {
   return (
-    <main className="relative flex min-h-svh flex-1 items-center justify-center overflow-hidden px-4 py-10">
+    <main className="relative flex min-h-svh flex-1 items-center justify-center overflow-hidden bg-background px-4 py-10">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-72 bg-[radial-gradient(ellipse_at_top,color-mix(in_oklch,var(--primary)_22%,transparent),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(255,68,31,0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(255,68,31,0.10),transparent_50%)]"
       />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -top-24 right-[-10%] size-96 rounded-full bg-primary/10 blur-3xl"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -bottom-32 left-[-10%] size-96 rounded-full bg-primary/10 blur-3xl"
+      />
+
       <div className="relative w-full max-w-md">
-        <div className="mb-6 flex flex-col items-center gap-2 text-center">
-          <div className="flex size-11 items-center justify-center rounded-xl bg-primary text-lg font-bold text-primary-foreground shadow-lg shadow-primary/25">
-            R
-          </div>
-          <p className="text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase">
-            Monitoreo de tiendas
+        <div className="mb-7 flex flex-col items-center gap-2 text-center">
+          <Wordmark className="text-2xl" />
+          <p className="text-sm text-muted-foreground">
+            Monitoreo de tiendas visibles
           </p>
         </div>
-        <div className="rounded-2xl border bg-card p-6 shadow-xl shadow-black/5 sm:p-8">
-          <div className="mb-6 space-y-1">
-            <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+
+        <div className="rounded-3xl border border-border/80 bg-card p-6 shadow-[0_20px_60px_-24px_rgba(255,68,31,0.28),0_2px_8px_rgba(43,43,43,0.04)] sm:p-8">
+          <div className="mb-6 space-y-1.5 text-center">
+            <h1 className="text-2xl font-bold tracking-tight text-foreground">
+              {title}
+            </h1>
             <p className="text-sm text-muted-foreground">{subtitle}</p>
           </div>
           {children}
         </div>
-        <p className="mt-5 text-center text-sm text-muted-foreground">
+
+        <p className="mt-6 text-center text-sm text-muted-foreground">
           {footer}
         </p>
       </div>
@@ -52,7 +65,7 @@ export function AuthLink({
   return (
     <Link
       href={href}
-      className="font-medium text-primary underline-offset-4 hover:underline"
+      className="font-semibold text-primary underline-offset-4 transition-colors hover:text-primary-hover hover:underline"
     >
       {children}
     </Link>
