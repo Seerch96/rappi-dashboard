@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useActionState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
@@ -17,13 +18,32 @@ export function LoginForm() {
   const next = searchParams.get("next") ?? "/dashboard";
   const callbackError = searchParams.get("error");
   const [state, formAction, pending] = useActionState(signIn, initialState);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [clientError, setClientError] = useState<string | null>(null);
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    if (!email.trim() || !email.includes("@")) {
+      event.preventDefault();
+      setClientError("Ingresa un correo electrónico válido.");
+      return;
+    }
+    if (password.length < 6) {
+      event.preventDefault();
+      setClientError("La contraseña debe tener al menos 6 caracteres.");
+      return;
+    }
+    setClientError(null);
+  }
+
+  const errorMessage = clientError ?? state.error ?? callbackError;
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form action={formAction} onSubmit={handleSubmit} className="space-y-4">
       <input type="hidden" name="next" value={next} />
-      {(state.error || callbackError) && (
+      {errorMessage && (
         <Alert variant="destructive">
-          <AlertDescription>{state.error ?? callbackError}</AlertDescription>
+          <AlertDescription>{errorMessage}</AlertDescription>
         </Alert>
       )}
       <div className="space-y-2">
@@ -34,6 +54,11 @@ export function LoginForm() {
           type="email"
           autoComplete="email"
           placeholder="tu@correo.com"
+          value={email}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            if (clientError) setClientError(null);
+          }}
           required
         />
       </div>
@@ -45,6 +70,11 @@ export function LoginForm() {
           type="password"
           autoComplete="current-password"
           placeholder="••••••••"
+          value={password}
+          onChange={(event) => {
+            setPassword(event.target.value);
+            if (clientError) setClientError(null);
+          }}
           required
         />
       </div>
