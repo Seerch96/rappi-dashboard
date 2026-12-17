@@ -45,6 +45,11 @@ conversacional con Gemini Flash.
 
    Opcionalmente puedes definir `GEMINI_MODEL` (por defecto `gemini-3.8-flash`).
 
+   Al iniciar el servidor (`next dev` / `next start`), `lib/env.ts` valida que
+   las cuatro variables obligatorias existan y lanza un error indicando solo el
+   nombre de las que faltan (nunca sus valores). Los errores de autenticación de
+   Supabase se registran en el servidor sin incluir claves ni el correo completo.
+
 3. En Supabase, habilita el proveedor de autenticación **Email** y configura la
    URL de redirección `http://localhost:3000/auth/callback` (y la de producción).
    El registro usa confirmación por correo si está activada en el proyecto.
