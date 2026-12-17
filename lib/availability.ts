@@ -3,7 +3,6 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import {
   bogotaDayEndIso,
-  bogotaDayKey,
   bogotaDayStartIso,
   bogotaHour,
   bogotaMinuteOfDay,
@@ -259,6 +258,7 @@ export async function getBiggestDrops(
     const row = normalizeRow(raw);
     const ts = toIsoTimestamp(
       pick(row, [
+        "drop_ts",
         "ts",
         "timestamp",
         "time",
@@ -278,6 +278,7 @@ export async function getBiggestDrops(
     );
     const value = toNumber(
       pick(row, [
+        "new_value",
         "value",
         "min_value",
         "low_value",
@@ -353,33 +354,43 @@ export async function getBiggestDrops(
   return drops;
 }
 
-function computeRangeStats(points: SeriesPoint[]): RangeStats {
-  const positive = points.filter((point) => point.value > 0);
-  if (positive.length === 0) {
-    return { max: null, avg: null, minPositive: null, samples: 0, peak: null };
-  }
+type RangeStatsWithTotal = RangeStats & {
+  totalSamples: number;
+};
 
-  let max = -Infinity;
-  let minPositive = Infinity;
-  let sum = 0;
-  let peak: { value: number; ts: string } | null = null;
-
-  for (const point of positive) {
-    sum += point.value;
-    if (point.value > max) {
-      max = point.value;
-      peak = { value: point.value, ts: point.ts };
-    }
-    if (point.value < minPositive) minPositive = point.value;
-  }
+function parseStatsRow(raw: RawRow): RangeStatsWithTotal {
+  const row = normalizeRow(raw);
+  const max = toNumber(pick(row, ["max_value", "max"]));
+  const avg = toNumber(pick(row, ["avg_value", "avg"]));
+  const minPositive = toNumber(
+    pick(row, ["min_positive", "min_value", "min_positive_value"]),
+  );
+  const samples = toNumber(
+    pick(row, ["positive_samples", "samples", "count"]),
+  );
+  const totalSamples = toNumber(pick(row, ["total_samples", "total_count"]));
+  const peakTs = toIsoTimestamp(pick(row, ["peak_ts", "peak_timestamp"]));
 
   return {
     max,
-    avg: sum / positive.length,
+    avg,
     minPositive,
-    samples: positive.length,
-    peak,
+    samples: samples !== null ? Math.max(0, Math.round(samples)) : 0,
+    totalSamples:
+      totalSamples !== null ? Math.max(0, Math.round(totalSamples)) : 0,
+    peak: peakTs && max !== null ? { value: max, ts: peakTs } : null,
   };
+}
+
+async function getRangeStats(
+  fromIso: string,
+  toIso: string,
+): Promise<RangeStatsWithTotal> {
+  const rows = await rpcRows("availability_stats", {
+    p_from: fromIso,
+    p_to: toIso,
+  });
+  return parseStatsRow(rows[0] ?? {});
 }
 
 export async function getKpis(from: string, to: string): Promise<Kpis> {
@@ -389,22 +400,14 @@ export async function getKpis(from: string, to: string): Promise<Kpis> {
   };
   const previous = previousPeriod(from, to);
 
-  const [currentPoints, previousPoints] = await Promise.all([
-    getSeries(currentRange.fromIso, currentRange.toIso, 5),
-    getSeries(
+  const [current, prev, lastDayStats] = await Promise.all([
+    getRangeStats(currentRange.fromIso, currentRange.toIso),
+    getRangeStats(
       bogotaDayStartIso(previous.from),
       bogotaDayEndIso(previous.to),
-      5,
     ),
+    getRangeStats(bogotaDayStartIso(to), bogotaDayEndIso(to)),
   ]);
-
-  const current = computeRangeStats(currentPoints);
-  const prev = computeRangeStats(previousPoints);
-
-  const lastDayPoints = currentPoints.filter(
-    (point) => bogotaDayKey(point.ts) === to,
-  );
-  const lastDayStats = computeRangeStats(lastDayPoints);
 
   let variationPct: number | null = null;
   if (current.avg !== null && prev.avg !== null && prev.avg > 0) {
@@ -458,13 +461,12 @@ export type CompareSeriesPoint = {
 };
 
 export async function compareDays(dayA: string, dayB: string) {
-  const [pointsA, pointsB] = await Promise.all([
+  const [pointsA, pointsB, statsA, statsB] = await Promise.all([
     getSeries(bogotaDayStartIso(dayA), bogotaDayEndIso(dayA), 5),
     getSeries(bogotaDayStartIso(dayB), bogotaDayEndIso(dayB), 5),
+    getRangeStats(bogotaDayStartIso(dayA), bogotaDayEndIso(dayA)),
+    getRangeStats(bogotaDayStartIso(dayB), bogotaDayEndIso(dayB)),
   ]);
-
-  const statsA = computeRangeStats(pointsA);
-  const statsB = computeRangeStats(pointsB);
 
   const mapA = new Map<number, number>();
   const mapB = new Map<number, number>();
@@ -478,18 +480,17 @@ export async function compareDays(dayA: string, dayB: string) {
   for (const point of pointsB) {
     const minute = bogotaMinuteOfDay(point.ts);
     mapB.set(minute, point.value);
-    if (!labels.has(minute)) labels.set(minute, formatBogotaTime(point.ts));
   }
 
-  const minutes = Array.from(new Set([...mapA.keys(), ...mapB.keys()])).sort(
-    (a, b) => a - b,
-  );
+  const minutes = Array.from(mapA.keys())
+    .filter((minute) => mapB.has(minute))
+    .sort((a, b) => a - b);
 
   const series: CompareSeriesPoint[] = minutes.map((minute) => ({
     minute,
     label: labels.get(minute) ?? "",
-    a: mapA.has(minute) ? (mapA.get(minute) as number) : null,
-    b: mapB.has(minute) ? (mapB.get(minute) as number) : null,
+    a: mapA.get(minute) as number,
+    b: mapB.get(minute) as number,
   }));
 
   const summaryA: DaySummary = {
@@ -523,16 +524,21 @@ export type ChatSeriesSummary = {
 };
 
 export async function getSummaryData(from: string, to: string) {
-  const points = await getSeries(
+  const stats = await getRangeStats(
     bogotaDayStartIso(from),
     bogotaDayEndIso(to),
-    5,
   );
   return {
     from,
     to,
     days: daysBetweenInclusive(from, to),
-    stats: computeRangeStats(points),
-    points: points.length,
+    stats: {
+      max: stats.max,
+      avg: stats.avg,
+      minPositive: stats.minPositive,
+      samples: stats.samples,
+      peak: stats.peak,
+    } satisfies RangeStats,
+    totalSamples: stats.totalSamples,
   };
 }

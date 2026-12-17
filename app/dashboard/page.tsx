@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Clock3 } from "lucide-react";
 
 import { Wordmark } from "@/components/brand/wordmark";
@@ -59,6 +60,7 @@ export default function DashboardPage() {
 }
 
 async function ProtectedContent() {
+  await connection();
   await getCurrentUser();
   return (
     <>
@@ -69,6 +71,7 @@ async function ProtectedContent() {
 }
 
 async function UserActions() {
+  await connection();
   const user = await getCurrentUser();
   return <UserMenu email={user.email} />;
 }

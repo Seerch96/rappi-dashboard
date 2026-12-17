@@ -102,7 +102,7 @@ export function KpiCards({
         value={
           kpis.minPositive !== null ? formatNumber(kpis.minPositive, 0) : "—"
         }
-        hint={`${formatNumber(kpis.samples, 0)} puntos agregados`}
+        hint={`${formatNumber(kpis.samples, 0)} muestras con valor > 0`}
         icon={<TrendingDown />}
       />
       <KpiCard

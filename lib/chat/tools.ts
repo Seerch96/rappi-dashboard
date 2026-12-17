@@ -20,7 +20,7 @@ export const TOOL_DECLARATIONS: FunctionDeclaration[] = [
   {
     name: "getSummary",
     description:
-      "Obtiene el resumen estadístico de tiendas visibles para un rango de fechas en hora Colombia: máximo, promedio (sobre valores > 0), mínimo > 0, número de puntos y pico con su fecha/hora.",
+      "Obtiene el resumen estadístico de tiendas visibles para un rango de fechas en hora Colombia: máximo, promedio (sobre valores > 0), mínimo > 0, número de muestras y pico con su fecha/hora, calculados en SQL sobre todo el rango.",
     parametersJsonSchema: {
       type: "object",
       properties: {
@@ -173,7 +173,7 @@ export async function executeTool(
           to: summary.to,
           days: summary.days,
           timezone: "America/Bogota",
-          points: summary.points,
+          points: summary.totalSamples,
           max: summary.stats.max,
           avgVisibleStores: summary.stats.avg,
           minPositive: summary.stats.minPositive,
@@ -185,7 +185,7 @@ export async function executeTool(
                 ts: summary.stats.peak.ts,
               }
             : null,
-          note: "Promedio y mínimo calculados solo sobre valores > 0. Los valores ~0 corresponden a bordes de la ventana diaria, no a caídas. Los huecos de la madrugada son ausencia de datos.",
+          note: "Métricas agregadas en SQL sobre todo el rango y calculadas solo sobre valores > 0. Los valores ~0 corresponden a bordes de la ventana diaria, no a caídas. Los huecos de la madrugada son ausencia de datos.",
         };
       }
 
@@ -251,7 +251,7 @@ export async function executeTool(
           dayA: result.dayA,
           dayB: result.dayB,
           deltaPctAvgBvsA: result.deltaPct,
-          note: "Promedios y mínimos calculados solo sobre valores > 0. Los huecos de la madrugada son ausencia de datos, no caídas.",
+          note: "Promedios, máximos y mínimos agregados en SQL sobre cada día completo y calculados solo sobre valores > 0. Los huecos de la madrugada son ausencia de datos, no caídas.",
         };
       }
 

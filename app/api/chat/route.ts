@@ -3,21 +3,71 @@ import { GoogleGenAI, type Content, type Part } from "@google/genai";
 import { executeTool, TOOL_DECLARATIONS } from "@/lib/chat/tools";
 import { createClient } from "@/lib/supabase/server";
 
-const MODEL = process.env.GEMINI_MODEL ?? "gemini-3.8-flash";
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const MAX_TOOL_ROUNDS = 6;
 const MAX_HISTORY = 16;
 
 const SYSTEM_INSTRUCTION = `Eres el asistente analítico del tablero de disponibilidad de tiendas visibles (serie synthetic_monitoring_visible_stores).
 
 Reglas obligatorias:
-1. Responde SIEMPRE en español, de forma clara, breve y útil.
+1. Responde SIEMPRE en español, de forma breve, clara y útil.
 2. Responde ÚNICAMENTE con datos devueltos por las herramientas (function calling). Nunca inventes cifras, fechas, causas ni columnas. Si una herramienta no devuelve datos o devuelve un error, dilo explícitamente.
-3. La zona horaria de la UI es America/Bogota (UTC-5). Presenta fechas y horas en hora Colombia.
-4. La serie tiene datos cada 10 segundos entre el 2026-02-01 y el 2026-02-11. Cada día hay datos aproximadamente de 06:11 a 00:06 hora Colombia; en la madrugada NO hay datos (huecos). Los huecos nocturnos son AUSENCIA DE DATOS, nunca caídas. Los valores ~0 corresponden al inicio/fin de la ventana diaria, no a caídas reales. Aclara esto cuando sea relevante.
-5. Cuando el usuario no especifique fechas, usa por defecto el rango completo 2026-02-01 a 2026-02-11.
-6. Usa getSummary para KPIs/resúmenes, getHourlyPattern para patrones por hora, getBiggestDrops para caídas y compareDays para comparar dos días.
-7. Si el usuario pide algo fuera de estos datos, indica amablemente que solo puedes responder con la información disponible en las herramientas.
-8. Formatea números de forma legible y usa viñetas simples cuando ayuden a leer la respuesta.`;
+3. La zona horaria es America/Bogota (UTC-5). Presenta las fechas y horas en hora Colombia e indica la fecha y la hora (America/Bogota) junto a cada cifra relevante. Por ejemplo: "máximo de 5.630.566 el 11 de febrero de 2026 a las 15:00 (America/Bogota)".
+4. Los datos disponibles son del 1 al 11 de febrero de 2026. El día 11 de febrero de 2026 solo tiene datos hasta aproximadamente las 15:00 (America/Bogota). Si el usuario pregunta por fechas fuera de ese rango, o por horas posteriores a las 15:00 del 11 de febrero, dilo explícitamente y no inventes datos.
+5. Cada día hay datos aproximadamente de 06:11 a 00:06 hora Colombia; en la madrugada NO hay datos (huecos). Los huecos nocturnos son AUSENCIA DE DATOS, nunca caídas. Los valores ~0 corresponden al inicio/fin de la ventana diaria, no a caídas reales. Aclara esto cuando sea relevante.
+6. Cuando el usuario no especifique fechas, usa por defecto el rango completo 2026-02-01 a 2026-02-11, teniendo en cuenta que el 11 solo llega hasta ~15:00.
+7. Usa getSummary para KPIs/resúmenes, getHourlyPattern para patrones por hora, getBiggestDrops para caídas y compareDays para comparar dos días.
+8. Si el usuario pide algo fuera de estos datos, indica amablemente que solo puedes responder con la información disponible en las herramientas.
+9. Formatea los números de forma legible y usa viñetas simples cuando ayuden a leer la respuesta.`;
+
+function getModel() {
+  const configured = process.env.GEMINI_MODEL?.trim();
+  return configured ? configured : DEFAULT_MODEL;
+}
+
+function describeError(error: unknown, apiKey: string | undefined) {
+  const candidate = (error ?? {}) as {
+    name?: unknown;
+    status?: unknown;
+    statusCode?: unknown;
+    code?: unknown;
+    message?: unknown;
+  };
+  const rawMessage =
+    typeof candidate.message === "string"
+      ? candidate.message
+      : String(error ?? "Error desconocido");
+  const message = (apiKey ? rawMessage.split(apiKey).join("[redacted]") : rawMessage)
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 800);
+  const status =
+    typeof candidate.status === "number"
+      ? candidate.status
+      : typeof candidate.statusCode === "number"
+        ? candidate.statusCode
+        : typeof candidate.code === "number"
+          ? candidate.code
+          : null;
+  return {
+    name: typeof candidate.name === "string" ? candidate.name : "Error",
+    status,
+    message,
+  };
+}
+
+function chatErrorMessage(status: number | null) {
+  if (status === 503) {
+    return "El asistente de IA está temporalmente saturado (503). Intenta de nuevo en unos minutos.";
+  }
+  if (status === 429) {
+    return "Se alcanzó el límite temporal de solicitudes al asistente de IA (429). Intenta de nuevo en unos minutos.";
+  }
+  if (status === 404) {
+    return "El modelo configurado para el asistente no está disponible (404). Revisa GEMINI_MODEL en el servidor.";
+  }
+  return "No se pudo consultar al asistente en este momento. Intenta de nuevo.";
+}
 
 type ChatMessage = {
   role: "user" | "assistant";
@@ -85,12 +135,15 @@ export async function POST(request: Request) {
     parts: [{ text: message.content }],
   }));
 
+  const apiKey = process.env.GEMINI_API_KEY;
+
   try {
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const ai = new GoogleGenAI({ apiKey });
+    const model = getModel();
 
     for (let round = 0; round < MAX_TOOL_ROUNDS; round += 1) {
       const response = await ai.models.generateContent({
-        model: MODEL,
+        model,
         contents,
         config: {
           systemInstruction: SYSTEM_INSTRUCTION,
@@ -139,13 +192,12 @@ export async function POST(request: Request) {
       { status: 502 },
     );
   } catch (error) {
-    console.error("Chat error:", error);
+    const details = describeError(error, apiKey);
+    console.error("Chat error:", details);
+    const status = details.status;
     return Response.json(
-      {
-        error:
-          "No se pudo consultar al asistente en este momento. Intenta de nuevo.",
-      },
-      { status: 500 },
+      { error: chatErrorMessage(status) },
+      { status: status === 503 || status === 429 ? status : 500 },
     );
   }
 }
