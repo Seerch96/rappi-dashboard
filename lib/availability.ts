@@ -129,10 +129,31 @@ export async function getSeries(
   for (const raw of rows) {
     const row = normalizeRow(raw);
     const ts = toIsoTimestamp(
-      pick(row, ["ts", "bucket", "time", "timestamp", "t", "minute", "window"]),
+      pick(row, [
+        "ts",
+        "bucket",
+        "time",
+        "timestamp",
+        "t",
+        "minute",
+        "window",
+        "bucket_start",
+        "window_start",
+        "ts_bucket",
+      ]),
     );
     const value = toNumber(
-      pick(row, ["value", "avg_value", "avg", "mean", "val", "stores"]),
+      pick(row, [
+        "value",
+        "avg_value",
+        "avg",
+        "mean",
+        "val",
+        "stores",
+        "avg_visible_stores",
+        "avg_stores",
+        "visible_stores",
+      ]),
     );
     if (ts && value !== null) {
       points.push({ ts, value });
@@ -187,10 +208,21 @@ export async function getHourlyPattern(
         "mean",
         "promedio",
         "avg_stores",
+        "avg_visible_stores",
+        "visible_stores",
       ]),
     );
     const samples = toNumber(
-      pick(row, ["samples", "count", "n", "total", "points", "num_samples"]),
+      pick(row, [
+        "samples",
+        "count",
+        "n",
+        "total",
+        "points",
+        "num_samples",
+        "sample_count",
+        "n_samples",
+      ]),
     );
 
     byHour.set(hour, {
@@ -238,6 +270,10 @@ export async function getBiggestDrops(
         "end_ts",
         "ts_from",
         "start_ts",
+        "drop_at",
+        "detected_at",
+        "drop_start",
+        "start_time",
       ]),
     );
     const value = toNumber(
@@ -249,6 +285,9 @@ export async function getBiggestDrops(
         "min",
         "trough",
         "value_after",
+        "min_val",
+        "current",
+        "lowest",
       ]),
     );
     if (!ts || value === null) continue;
@@ -263,10 +302,22 @@ export async function getBiggestDrops(
         "max_value",
         "high_value",
         "value_before",
+        "previous",
+        "prev",
+        "before",
       ]),
     );
     let dropAbs = toNumber(
-      pick(row, ["drop", "drop_value", "delta", "fall", "decrease", "diff"]),
+      pick(row, [
+        "drop",
+        "drop_value",
+        "delta",
+        "fall",
+        "decrease",
+        "diff",
+        "drop_amount",
+        "drop_abs",
+      ]),
     );
     let dropPct = toNumber(
       pick(row, [
@@ -276,6 +327,8 @@ export async function getBiggestDrops(
         "percent",
         "percentage",
         "pct_drop",
+        "drop_percent",
+        "pct_change",
       ]),
     );
 

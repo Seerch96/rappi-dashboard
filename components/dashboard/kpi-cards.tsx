@@ -110,7 +110,15 @@ export function KpiCards({
             ? ` · prom. previo ${formatNumber(kpis.previousAvg, 1)}`
             : ""
         }`}
-        icon={variationPositive ? <ArrowUpRight /> : <ArrowDownRight />}
+        icon={
+          variation === null ? (
+            <Activity />
+          ) : variationPositive ? (
+            <ArrowUpRight />
+          ) : (
+            <ArrowDownRight />
+          )
+        }
         accent={
           variation !== null ? (
             <span
