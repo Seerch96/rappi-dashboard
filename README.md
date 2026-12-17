@@ -141,6 +141,30 @@ Rutas principales:
 - El dashboard usa Cache Components: el contenido que lee la sesión se renderiza
   dentro de `<Suspense>`, manteniendo un shell estático.
 
+## Decisiones de diseño
+
+- **Identidad y paleta**: naranja primario `#FF441F` (hover más oscuro y versión
+  suave al 10% en chips/estados activos) sobre neutros cálidos: fondo `#FFF8F5`,
+  tarjetas blancas, texto `#2B2B2B` y bordes `#F0E4DF`.
+- **Tema**: claro por defecto y modo oscuro opcional con botón en el header
+  (fondo casi negro manteniendo el naranja). La preferencia se guarda en
+  `localStorage` y un script inline evita el parpadeo inicial.
+- **Tipografía y formas**: pila de fuentes del sistema (sin descargas externas),
+  títulos en peso 600–700, KPIs grandes en negrita, tarjetas `rounded-2xl`,
+  botones/chips `rounded-full` y sombras suaves.
+- **Wordmark**: texto "rappi · availability" con punto naranja, sin logos ni
+  imágenes de marca.
+- **Dashboard**: controles de rango y agregación como segmented controls en el
+  header; gráfico de área naranja con degradado y huecos nocturnos en corte;
+  barras horarias con la hora pico resaltada; tabla con hover y porcentaje en
+  chip rojo; skeletons y estados vacíos amables.
+- **Chat**: botón flotante circular naranja y panel tipo ventana con burbujas
+  (usuario naranja, asistente gris claro), indicador "escribiendo...",
+  sugerencias clicables, scroll automático y vista casi a pantalla completa en
+  móvil.
+- **Responsive**: tarjetas en una columna en celular, filtros y controles
+  adaptables, tablas con scroll horizontal y header con controles desplazables.
+
 ## Estructura
 
 ```text
