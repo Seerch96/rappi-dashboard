@@ -1,13 +1,15 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Clock3, LogOut, Store } from "lucide-react";
+import { Clock3 } from "lucide-react";
 
-import { signOut } from "@/app/actions/auth";
+import { Wordmark } from "@/components/brand/wordmark";
 import { ChatWidget } from "@/components/chat/chat-widget";
+import { DashboardProvider } from "@/components/dashboard/dashboard-controls";
 import { DashboardClient } from "@/components/dashboard/dashboard-client";
+import { HeaderControls } from "@/components/dashboard/header-controls";
 import { ThemeToggle } from "@/components/dashboard/theme-toggle";
+import { UserMenu } from "@/components/dashboard/user-menu";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCurrentUser } from "@/lib/auth";
 import { TIMEZONE_LABEL } from "@/lib/time";
@@ -18,44 +20,41 @@ export const metadata: Metadata = {
 
 export default function DashboardPage() {
   return (
-    <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-30 border-b bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex w-full max-w-7xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2.5">
-            <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-md shadow-primary/25">
-              <Store className="size-4" />
-            </span>
-            <div className="leading-tight">
-              <p className="text-sm font-semibold">Tiendas visibles</p>
-              <p className="hidden text-[11px] text-muted-foreground sm:block">
-                synthetic_monitoring_visible_stores
-              </p>
+    <DashboardProvider>
+      <div className="flex flex-1 flex-col">
+        <header className="sticky top-0 z-30 border-b border-border/70 bg-background/85 backdrop-blur-xl">
+          <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-3">
+              <Wordmark className="text-lg" />
+              <Badge
+                variant="outline"
+                className="hidden gap-1 border-border text-[11px] font-normal text-muted-foreground xl:inline-flex"
+              >
+                <Clock3 className="size-3" />
+                {TIMEZONE_LABEL}
+              </Badge>
+            </div>
+
+            <HeaderControls />
+
+            <div className="ml-auto flex shrink-0 items-center gap-2 lg:ml-0">
+              <ThemeToggle />
+              <Suspense
+                fallback={<Skeleton className="h-9 w-28 rounded-full" />}
+              >
+                <UserActions />
+              </Suspense>
             </div>
           </div>
-          <Badge
-            variant="outline"
-            className="ml-2 hidden gap-1 text-[11px] font-normal text-muted-foreground md:inline-flex"
-          >
-            <Clock3 className="size-3" />
-            {TIMEZONE_LABEL}
-          </Badge>
-          <div className="ml-auto flex items-center gap-2">
-            <ThemeToggle />
-            <Suspense
-              fallback={<Skeleton className="h-8 w-28 rounded-lg" />}
-            >
-              <UserActions />
-            </Suspense>
-          </div>
-        </div>
-      </header>
+        </header>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
-        <Suspense fallback={<DashboardFallback />}>
-          <ProtectedContent />
-        </Suspense>
-      </main>
-    </div>
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+          <Suspense fallback={<DashboardFallback />}>
+            <ProtectedContent />
+          </Suspense>
+        </main>
+      </div>
+    </DashboardProvider>
   );
 }
 
@@ -71,35 +70,19 @@ async function ProtectedContent() {
 
 async function UserActions() {
   const user = await getCurrentUser();
-
-  return (
-    <div className="flex items-center gap-2">
-      <span
-        className="hidden max-w-[180px] truncate text-xs text-muted-foreground lg:inline"
-        title={user.email}
-      >
-        {user.email}
-      </span>
-      <form action={signOut}>
-        <Button type="submit" variant="outline" size="sm">
-          <LogOut />
-          <span className="hidden sm:inline">Salir</span>
-        </Button>
-      </form>
-    </div>
-  );
+  return <UserMenu email={user.email} />;
 }
 
 function DashboardFallback() {
   return (
     <div className="space-y-4">
-      <Skeleton className="h-24 w-full rounded-xl" />
+      <Skeleton className="h-24 w-full rounded-2xl" />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {Array.from({ length: 5 }).map((_, index) => (
-          <Skeleton key={index} className="h-[104px] rounded-xl" />
+          <Skeleton key={index} className="h-[104px] rounded-2xl" />
         ))}
       </div>
-      <Skeleton className="h-[420px] w-full rounded-xl" />
+      <Skeleton className="h-[420px] w-full rounded-2xl" />
     </div>
   );
 }

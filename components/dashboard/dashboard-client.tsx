@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CalendarDays, Loader2, RefreshCw } from "lucide-react";
+import { CalendarDays, Loader2, RotateCcw } from "lucide-react";
 
 import {
   loadOverviewAction,
@@ -12,14 +12,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { CompareDays } from "@/components/dashboard/compare-days";
+import { useDashboardControls } from "@/components/dashboard/dashboard-controls";
 import { DropsTable } from "@/components/dashboard/drops-table";
 import { HourlyChart } from "@/components/dashboard/hourly-chart";
 import { KpiCards } from "@/components/dashboard/kpi-cards";
@@ -61,24 +55,17 @@ type SeriesData = {
   minutes: number;
 };
 
-const RANGE_OPTIONS = [
-  { value: "1", label: "Último día" },
-  { value: "3", label: "Últimos 3 días" },
-  { value: "7", label: "Últimos 7 días" },
-  { value: "0", label: "Todo el rango" },
-];
-
-const MINUTE_OPTIONS = [
-  { value: "5", label: "5 min" },
-  { value: "15", label: "15 min" },
-  { value: "60", label: "60 min" },
-];
-
 export function DashboardClient() {
-  const [from, setFrom] = useState(DATASET_START);
-  const [to, setTo] = useState(DATASET_END);
-  const [rangeDays, setRangeDays] = useState("3");
-  const [minutes, setMinutes] = useState("15");
+  const {
+    from,
+    to,
+    rangeDays,
+    minutes,
+    setFrom,
+    setTo,
+    setRangeDays,
+    setMinutes,
+  } = useDashboardControls();
 
   const [overviewState, setOverviewState] = useState<OverviewState | null>(
     null,
@@ -204,7 +191,7 @@ export function DashboardClient() {
                 min={DATASET_START}
                 max={DATASET_END}
                 onChange={(event) => setFrom(event.target.value)}
-                className="w-[150px]"
+                className="h-9 w-[150px] px-3"
               />
             </div>
             <div className="space-y-1.5">
@@ -218,51 +205,16 @@ export function DashboardClient() {
                 min={DATASET_START}
                 max={DATASET_END}
                 onChange={(event) => setTo(event.target.value)}
-                className="w-[150px]"
+                className="h-9 w-[150px] px-3"
               />
             </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs">Rango del gráfico</Label>
-              <Select
-                value={rangeDays}
-                onValueChange={(value) => {
-                  if (typeof value === "string") setRangeDays(value);
-                }}
-              >
-                <SelectTrigger className="w-[160px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {RANGE_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs">Agregación</Label>
-              <Select
-                value={minutes}
-                onValueChange={(value) => {
-                  if (typeof value === "string") setMinutes(value);
-                }}
-              >
-                <SelectTrigger className="w-[120px]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {MINUTE_OPTIONS.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <Button type="button" variant="outline" onClick={resetFilters}>
-              <RefreshCw />
+            <Button
+              type="button"
+              variant="outline"
+              onClick={resetFilters}
+              className="h-9"
+            >
+              <RotateCcw />
               Restablecer
             </Button>
           </div>
